@@ -1,0 +1,21 @@
+kind: pipeline
+type: docker
+name: DevSecOps Security Scan
+
+steps:
+- name: build-and-push
+  image: plugins/docker
+  settings:
+    dockerfile: build/Dockerfile.vulnerable
+    tags:
+      - 1.0-rentan
+
+- name: scan-with-trivy
+  image: aquasecurity/trivy:latest
+  commands:
+    - trivy image --exit-code 1 --severity CRITICAL aplikasi-kompleks:1.0-rentan
+
+services:
+- name: docker
+  image: docker:dind
+  privileged: true
